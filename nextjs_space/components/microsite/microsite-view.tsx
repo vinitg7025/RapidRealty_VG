@@ -340,8 +340,9 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
     return true;
   });
 
-  const whatsappMessage = encodeURIComponent("Hi, I am interested in this property. I would like to know more.");
-  const whatsappUrl = `https://wa.me/918454989005?text=${whatsappMessage}`;
+  const currentProjectName = data?.projectName || projectName || 'this property';
+  const whatsappMessage = encodeURIComponent(`Hi, I am interested in ${currentProjectName}. I found the property on the 11 Estates website and would like to know more.`);
+  const whatsappUrl = `https://wa.me/919920711279?text=${whatsappMessage}`;
 
   return (
     <div className="min-h-screen bg-[#121212] font-sans antialiased text-[#a3a3a3] pb-20 md:pb-0">
@@ -388,9 +389,9 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
               <a
                 href="tel:+918454989005"
                 aria-label="Call +91-84549 89005"
-                className="flex items-center gap-2 bg-[#121212] text-white border border-amber-500/40 hover:border-amber-500 hover:bg-[#1a1a1a] px-4 py-2 text-[18px] font-semibold tracking-wider transition-colors flex-shrink-0"
+                className="flex items-center gap-2 bg-[#121212] text-white border border-amber-500/40 hover:border-amber-500 hover:bg-[#1a1a1a] px-4 py-2 text-sm font-semibold tracking-wider transition-colors flex-shrink-0"
               >
-                <Phone className="w-[18px] h-[18px] text-white" />
+                <Phone className="w-4 h-4 text-white" />
                 <span>+91-84549 89005</span>
               </a>
               <a
@@ -398,9 +399,9 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Contact on WhatsApp"
-                className="flex items-center gap-2 bg-[#121212] text-white border border-amber-500/40 hover:border-amber-500 hover:bg-[#1a1a1a] px-4 py-2 text-[18px] font-semibold tracking-wider transition-colors flex-shrink-0"
+                className="flex items-center gap-2 bg-[#121212] text-white border border-amber-500/40 hover:border-amber-500 hover:bg-[#1a1a1a] px-4 py-2 text-sm font-semibold tracking-wider transition-colors flex-shrink-0"
               >
-                <WhatsAppIcon className="w-[18px] h-[18px] text-[#25D366]" />
+                <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
                 <span>WhatsApp</span>
               </a>
             </div>
