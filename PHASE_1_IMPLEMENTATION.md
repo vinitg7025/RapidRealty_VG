@@ -1,7 +1,7 @@
 # Phase 1 Implementation Report: SEO, SSR, Caching & Vercel-Independent Architecture
 
 **Project:** 11 Estates Microsite Platform  
-**Target Domain:** `11estates.in/[builderSlug]/[projectSlug]`  
+**Target Domain:** `11estates.com/[builderSlug]/[projectSlug]`  
 **Date:** September 12, 2026  
 
 ---
@@ -115,7 +115,7 @@ React's `cache()` function in [`lib/microsite-data.ts`](file:///Users/vinitg/Doc
   - FAQ list & answer content
   - Master plan, floor plan & gallery image references
 - **JSON-LD Schema:** Includes `Organization`, `BreadcrumbList`, `ApartmentComplex`/`CommercialProperty`, and `FAQPage` schemas.
-- **Canonical URLs:** Formatted as `https://www.11estates.in/[builderSlug]/[projectSlug]`.
+- **Canonical URLs:** Formatted as `https://www.11estates.com/[builderSlug]/[projectSlug]`.
 - **Robots & Sitemap:** Fully crawlable via `/robots.txt` and dynamically updated `/sitemap.xml`.
 
 ---

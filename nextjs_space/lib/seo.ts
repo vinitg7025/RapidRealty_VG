@@ -97,8 +97,8 @@ export function generateOrganizationSchema() {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "11 Estates",
-    "url": "https://www.11estates.in",
-    "logo": "https://www.11estates.in/og-image.png"
+    "url": "https://www.11estates.com",
+    "logo": "https://www.11estates.com/og-image.png"
   };
 }
 
@@ -111,19 +111,19 @@ export function generateBreadcrumbSchema(builderName: string, builderSlug: strin
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://www.11estates.in"
+        "item": "https://www.11estates.com"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": builderName,
-        "item": `https://www.11estates.in/${builderSlug}`
+        "item": `https://www.11estates.com/${builderSlug}`
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": projectName,
-        "item": `https://www.11estates.in/${builderSlug}/${projectSlug}`
+        "item": `https://www.11estates.com/${builderSlug}/${projectSlug}`
       }
     ]
   };
@@ -161,7 +161,7 @@ export function generateResidenceSchema(
 ) {
   const isCommercial = projectType === 'Commercial';
   const type = isCommercial ? 'CommercialProperty' : 'ApartmentComplex';
-  const mainUrl = `https://www.11estates.in/${builderSlug}/${projectSlug}`;
+  const mainUrl = `https://www.11estates.com/${builderSlug}/${projectSlug}`;
   
   const offers = (pricingData ?? [])
     .filter(p => p.config?.trim() && p.price?.trim())
@@ -250,7 +250,7 @@ export function generateSectionMetadata(input: SeoMetadataInput) {
   return { title, description };
 }
 
-export const DEFAULT_SITE_URL = 'https://www.11estates.in';
+export const DEFAULT_SITE_URL = 'https://www.11estates.com';
 
 export function getSiteUrl(): string {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL;

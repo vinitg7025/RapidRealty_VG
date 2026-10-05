@@ -34,5 +34,5 @@ If developing locally and wishing to revert to disk uploads (`public/local-uploa
 ## IMPACT OF ROLLBACK ON EXISTING ASSETS
 
 * **Existing Vercel Blob Assets:** Continue rendering without interruption.
-* **Existing R2 Assets:** Continue serving cleanly via `https://assets.11estates.in/...` or R2 public endpoints as long as the bucket and DNS remain active.
+* **Existing R2 Assets:** Continue serving cleanly via `https://assets.11estates.com/...` or R2 public endpoints as long as the bucket and DNS remain active.
 * **Database Records:** Unaffected. No database migrations or rollbacks are needed.

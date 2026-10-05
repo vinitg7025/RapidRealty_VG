@@ -116,7 +116,7 @@ export default function MicrositesPage() {
   };
 
   const handleCopyUrl = (slug: string) => {
-    const fullUrl = `https://11estates.in/${slug}`;
+    const fullUrl = `https://11estates.com/${slug}`;
     navigator.clipboard.writeText(fullUrl);
     toast.success('Public URL copied to clipboard');
   };
@@ -203,7 +203,7 @@ export default function MicrositesPage() {
   const handleBulkCopyUrls = () => {
     const urls = microsites
       .filter((m) => selectedIds.includes(m.id))
-      .map((m) => `https://11estates.in/${m.slug}`)
+      .map((m) => `https://11estates.com/${m.slug}`)
       .join('\n');
     navigator.clipboard.writeText(urls);
     toast.success(`${selectedIds.length} URLs copied to clipboard`);
@@ -625,7 +625,7 @@ export default function MicrositesPage() {
                           <Copy className="w-3.5 h-3.5" />
                         </button>
                         <a 
-                          href={`https://11estates.in/${m.slug}`} 
+                          href={`https://11estates.com/${m.slug}`} 
                           target="_blank" 
                           rel="noreferrer" 
                           className="inline-flex items-center justify-center p-1.5 text-white/40 hover:text-[#c8a45e] bg-white/5 hover:bg-white/10 rounded-md border border-white/10 transition"
@@ -649,7 +649,7 @@ export default function MicrositesPage() {
                           <DropdownMenuItem className="focus:bg-white/5 focus:text-[#c8a45e] cursor-pointer gap-2" onClick={() => handlePreview(m.slug)}>
                             <Eye className="w-3.5 h-3.5" /> Preview
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="focus:bg-white/5 focus:text-[#c8a45e] cursor-pointer gap-2" onClick={() => window.open(`https://11estates.in/${m.slug}`, '_blank')}>
+                          <DropdownMenuItem className="focus:bg-white/5 focus:text-[#c8a45e] cursor-pointer gap-2" onClick={() => window.open(`https://11estates.com/${m.slug}`, '_blank')}>
                             <ExternalLink className="w-3.5 h-3.5" /> Open Website
                           </DropdownMenuItem>
                           <DropdownMenuItem className="focus:bg-white/5 focus:text-[#c8a45e] cursor-pointer gap-2" onClick={() => handleCopyUrl(m.slug)}>

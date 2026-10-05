@@ -351,7 +351,7 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
         {/* Header */}
         <header className="bg-[#121212]/95 backdrop-blur-md border-b border-[#4a4a4a]/10">
           <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <a href="https://www.11estates.in/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 group select-none">
+            <a href="https://www.11estates.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 group select-none">
               <div className="w-8 h-8 border border-white flex items-center justify-center font-serif text-xl text-white group-hover:bg-white group-hover:text-[#121212] transition-colors">11</div>
               <span className="font-serif text-2xl tracking-tight uppercase text-white">Estates</span>
             </a>
@@ -1050,7 +1050,7 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
         <div className="max-w-7xl mx-auto px-6 py-12 space-y-6">
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 border-b border-brand-stone/10 pb-8">
             <div className="space-y-4">
-              <a href="https://www.11estates.in/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 group">
+              <a href="https://www.11estates.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 group">
                 <div className="w-7 h-7 bg-white text-brand-charcoal rounded flex items-center justify-center font-serif text-sm font-semibold tracking-tighter select-none group-hover:bg-brand-silver transition-colors">
                   11
                 </div>
@@ -1065,7 +1065,7 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
                 <p>Maharashtra 400093</p>
               </div>
               <p className="text-xs text-brand-silver/70">
-                <a href="mailto:priyanka@11estates.in" className="hover:text-white transition-colors">priyanka@11estates.in</a>
+                <a href="mailto:priyanka@11estates.com" className="hover:text-white transition-colors">priyanka@11estates.com</a>
               </p>
               <div className="flex gap-6 font-mono text-[9px] tracking-widest uppercase text-brand-silver/60 pt-4">
                 <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Linkedin</a>
@@ -1080,11 +1080,11 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
               <div className="space-y-4">
                 <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-white font-semibold">Advisory Hubs</p>
                 <ul className="space-y-2.5 text-xs text-brand-silver/75 font-light">
-                  <li><a href="https://www.11estates.in/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Commercial Leasing</a></li>
-                  <li><a href="https://www.11estates.in/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Enterprise Expansion</a></li>
-                  <li><a href="https://www.11estates.in/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Commercial Investments</a></li>
-                  <li><a href="https://www.11estates.in/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Industrial & Logistics</a></li>
-                  <li><a href="https://www.11estates.in/residential" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Curated Residential</a></li>
+                  <li><a href="https://www.11estates.com/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Commercial Leasing</a></li>
+                  <li><a href="https://www.11estates.com/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Enterprise Expansion</a></li>
+                  <li><a href="https://www.11estates.com/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Commercial Investments</a></li>
+                  <li><a href="https://www.11estates.com/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Industrial & Logistics</a></li>
+                  <li><a href="https://www.11estates.com/residential" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Curated Residential</a></li>
                 </ul>
               </div>
 
@@ -1092,8 +1092,8 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
               <div className="space-y-4">
                 <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-white font-semibold">Corporate</p>
                 <ul className="space-y-2.5 text-xs text-brand-silver/75 font-light">
-                  <li><a href="https://www.11estates.in/#insights" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Insights & Intelligence</a></li>
-                  <li><a href="https://www.11estates.in/#contact" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Contact Advisory</a></li>
+                  <li><a href="https://www.11estates.com/#insights" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Insights & Intelligence</a></li>
+                  <li><a href="https://www.11estates.com/#contact" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Contact Advisory</a></li>
                 </ul>
               </div>
             </div>
@@ -1103,8 +1103,8 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
           <div className="border-t border-brand-stone/10 pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[9px] font-mono tracking-widest text-brand-silver/45 uppercase">
             <p>© 2026 11 Estates Private Limited. All rights reserved.</p>
             <div className="flex gap-6">
-              <a href="https://www.11estates.in/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Privacy Policy</a>
-              <a href="https://www.11estates.in/terms" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Terms of Service</a>
+              <a href="https://www.11estates.com/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Privacy Policy</a>
+              <a href="https://www.11estates.com/terms" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Terms of Service</a>
             </div>
           </div>
 
@@ -1146,7 +1146,7 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
           {/* Header bar */}
           <div className="flex items-center justify-between px-6 py-3 bg-[#0b0b0b] border-b border-white/5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3">
-              <a href="https://www.11estates.in/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 group select-none">
+              <a href="https://www.11estates.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 group select-none">
                 <div className="w-4 h-4 border border-white flex items-center justify-center font-serif text-[9px] text-white group-hover:bg-white group-hover:text-[#121212] transition-colors">11</div>
                 <span className="font-serif text-[10px] tracking-wider uppercase text-white font-semibold">Estates</span>
               </a>

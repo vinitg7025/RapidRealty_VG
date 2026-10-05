@@ -2,7 +2,7 @@
 
 **Target Scale:** 1,000 to 10,000+ Real Estate Project Microsites  
 **Asset Profile:** ~250 MB average assets per project (Images, 20-50 MB PDFs/Brochures, Floor Plans)  
-**Target Domain Pattern:** `11estates.in/[builderSlug]/[projectSlug]` (e.g., `11estates.in/narang/valora`)  
+**Target Domain Pattern:** `11estates.com/[builderSlug]/[projectSlug]` (e.g., `11estates.com/narang/valora`)  
 
 ---
 
@@ -103,7 +103,7 @@ This application is a **Dynamic, Database-Driven, Server-Side Rendered (SSR) + C
 ### Data Flow & Database Lookup
 1. **Origin:** PostgreSQL Database (`Microsite` table).
 2. **URL Mapping:**
-   - Visitor requests `https://11estates.in/narang/valora`.
+   - Visitor requests `https://11estates.com/narang/valora`.
    - `builderSlug` = `narang`, `projectSlug` = `valora` -> `fullSlug` = `"narang/valora"`.
    - `app/[...slug]/page.tsx#L45` executes:  
      `prisma.microsite.findUnique({ where: { slug: "narang/valora" } })`
@@ -137,9 +137,9 @@ Client Upload Request
 
 ## 6. DEEP-DIVE ANALYSIS: GOOGLEBOT, RENDERING & CACHING AUDIT
 
-### 1. What Exactly Does Googlebot Receive When Requesting `11estates.in/narang/valora`?
+### 1. What Exactly Does Googlebot Receive When Requesting `11estates.com/narang/valora`?
 
-- **HTML `<head>`:** Contains title (`Narang Valora | Thane | 11 Estates`), meta description, canonical link (`https://www.11estates.in/narang/valora`), and Open Graph meta tags.
+- **HTML `<head>`:** Contains title (`Narang Valora | Thane | 11 Estates`), meta description, canonical link (`https://www.11estates.com/narang/valora`), and Open Graph meta tags.
 - **JSON-LD `<script>` Tags:** Googlebot receives 4 structured JSON-LD scripts:
   - `Organization` schema
   - `BreadcrumbList` schema (`Home` > `Narang` > `Valora`)

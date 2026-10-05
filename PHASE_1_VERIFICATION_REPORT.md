@@ -47,7 +47,7 @@ Phase 1 successfully achieved full Server-Side Rendering (SSR) for public micros
 - **H1:** Present (`<h1 class="...">Narang Valora</h1>` rendered in initial HTML stream).
 - **Title:** Dynamically generated via `generateSectionMetadata()` in `lib/seo.ts`.
 - **Meta Description:** Dynamically generated and truncated to 160 characters.
-- **Canonical:** `https://www.11estates.in/[builderSlug]/[projectSlug]` (and with `/[sectionSlug]` where applicable).
+- **Canonical:** `https://www.11estates.com/[builderSlug]/[projectSlug]` (and with `/[sectionSlug]` where applicable).
 - **JSON-LD:** 4 structured data blocks generated (`Organization`, `BreadcrumbList`, `ApartmentComplex`/`CommercialProperty`, `FAQPage`).
 - **Internal Links:** Navigation tabs and section links present in raw HTML.
 - **FAQ Content:** Complete question and answer text rendered in HTML DOM.
@@ -57,10 +57,10 @@ Phase 1 successfully achieved full Server-Side Rendering (SSR) for public micros
 
 ## 6. Canonical Domain Verification
 
-- **Configured Canonical:** `https://www.11estates.in` (with `www`).
-- **www / non-www:** Handled via Vercel domain redirect rules (`11estates.in` -> `www.11estates.in`).
+- **Configured Canonical:** `https://www.11estates.com` (with `www`).
+- **www / non-www:** Handled via Vercel domain redirect rules (`11estates.com` -> `www.11estates.com`).
 - **Redirect Behavior:** `307/308` permanent redirects configured for domain normalization and old slug redirects (`prisma.slugRedirect`).
-- **Consistency:** Canonical URLs, `app/sitemap.ts`, `app/robots.ts`, and `lib/seo.ts` uniformly use `https://www.11estates.in`.
+- **Consistency:** Canonical URLs, `app/sitemap.ts`, `app/robots.ts`, and `lib/seo.ts` uniformly use `https://www.11estates.com`.
 
 ---
 
@@ -79,7 +79,7 @@ Phase 1 successfully achieved full Server-Side Rendering (SSR) for public micros
 ## 8. Robots Verification
 
 - **Result:** **PASS.**
-- **Evidence:** [`app/robots.ts`](file:///Users/vinitg/Documents/Claude/Projects/RapidRealty/nextjs_space/app/robots.ts) cleanly allows `/`, disallows `/dashboard/`, `/api/`, `/auth/`, and links `sitemap: 'https://www.11estates.in/sitemap.xml'`. No public microsite paths or image assets are blocked.
+- **Evidence:** [`app/robots.ts`](file:///Users/vinitg/Documents/Claude/Projects/RapidRealty/nextjs_space/app/robots.ts) cleanly allows `/`, disallows `/dashboard/`, `/api/`, `/auth/`, and links `sitemap: 'https://www.11estates.com/sitemap.xml'`. No public microsite paths or image assets are blocked.
 
 ---
 

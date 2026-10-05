@@ -137,7 +137,7 @@ export async function generateMetadata({
     sectionSlug,
   });
 
-  let ogImageUrl = 'https://www.11estates.in/og-image.png';
+  let ogImageUrl = 'https://www.11estates.com/og-image.png';
 
   const heroImages = microsite.heroImageUrls ?? [];
   if (Array.isArray(heroImages) && heroImages.length > 0 && heroImages[0]) {
@@ -145,7 +145,7 @@ export async function generateMetadata({
     if (fileUrl.startsWith('http')) {
       ogImageUrl = fileUrl;
     } else {
-      ogImageUrl = `https://www.11estates.in${fileUrl.startsWith('/') ? '' : '/'}${fileUrl}`;
+      ogImageUrl = `https://www.11estates.com${fileUrl.startsWith('/') ? '' : '/'}${fileUrl}`;
     }
   }
 

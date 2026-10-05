@@ -325,7 +325,7 @@ export default function MicrositeForm({ initialData, isEdit }: MicrositeFormProp
             <div>
               <label className={labelClass}>URL Slug</label>
               <div className="flex items-center gap-2 bg-[#121212]/50 px-4 py-3 rounded-lg border border-white/5 select-none font-mono text-sm text-white/60">
-                <span>https://www.11estates.in/{form?.slug || 'builder-slug/project-slug'}</span>
+                <span>https://www.11estates.com/{form?.slug || 'builder-slug/project-slug'}</span>
               </div>
               <p className="text-xs text-white/25 mt-1.5">Automatically generated from Builder Name and Project Name.</p>
             </div>

@@ -127,7 +127,7 @@ The application is **90% ready** for Cloudflare R2 out of the box because the AW
 2. **Update Client Upload Helper** ([`lib/upload-helper.ts`](file:///Users/vinitg/Documents/Claude/Projects/RapidRealty/nextjs_space/lib/upload-helper.ts)):
    - Replace `/api/upload/vercel-blob` client token fetch with S3/R2 presigned upload URL generator (`generatePresignedUploadUrl`).
 3. **Update Asset URL Resolver** ([`lib/s3.ts`](file:///Users/vinitg/Documents/Claude/Projects/RapidRealty/nextjs_space/lib/s3.ts)):
-   - Return public R2 custom domain URLs (e.g. `https://assets.11estates.in/${cloud_storage_path}`) for public asset resolution.
+   - Return public R2 custom domain URLs (e.g. `https://assets.11estates.com/${cloud_storage_path}`) for public asset resolution.
 
 ---
 
@@ -143,7 +143,7 @@ Vercel Blob / S3 Storage
    VERIFY Files in R2 (File count, sizes, checksums)
           │
           ▼
-   UPDATE Code & R2 Custom Domain (assets.11estates.in)
+   UPDATE Code & R2 Custom Domain (assets.11estates.com)
           │
           ▼
    TEST Live Microsites (Verify images, floor plans & 50MB PDFs)

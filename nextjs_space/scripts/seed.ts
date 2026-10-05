@@ -20,10 +20,10 @@ async function main() {
   // Additional admin for 11 Estates
   const estatesPassword = await bcrypt.hash('admin123', 12);
   await prisma.user.upsert({
-    where: { email: 'admin@11estates.in' },
+    where: { email: 'admin@11estates.com' },
     update: {},
     create: {
-      email: 'admin@11estates.in',
+      email: 'admin@11estates.com',
       name: '11 Estates Admin',
       password: estatesPassword,
       role: 'ADMIN',
