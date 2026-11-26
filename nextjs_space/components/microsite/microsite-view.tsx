@@ -274,17 +274,32 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
     setPhoneError('');
     setSubmitting(true);
     try {
-      const fullPhone = `${formData.countryCode} ${formData.phone}`;
+      const fullPhone = `${formData.countryCode} ${formData.phone.trim()}`;
+      const micrositeUrl = typeof window !== 'undefined' ? window.location.href : '';
+      const isPreview = typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('preview') === 'true'
+        : false;
       const res = await fetch('/api/leads/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: formData.name, phone: fullPhone, email: formData.email, micrositeId: data?.id }),
+        body: JSON.stringify({
+          micrositeId: data?.id,
+          micrositeSlug: data?.slug ?? slug,
+          name: formData.name.trim(),
+          phone: fullPhone,
+          email: formData.email.trim(),
+          projectName: data?.projectName ?? projectName,
+          builderName: data?.builderName ?? '',
+          micrositeUrl,
+          isPreview,
+        }),
       });
+      const result = await res.json().catch(() => null);
       if (res.ok) {
         setSubmitted(true);
         toast.success('Thank you! Our advisor will contact you shortly.');
       } else {
-        toast.error('Failed to submit. Please try again.');
+        toast.error(result?.error || 'Failed to submit. Please try again.');
       }
     } catch {
       toast.error('Something went wrong');
@@ -985,16 +1000,20 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
                       </div>
                       
                       <div className="flex gap-2">
-                        <select
-                          value={formData.countryCode}
-                          onChange={(e) => setFormData({ ...formData, countryCode: e.target.value })}
-                          className="w-[80px] bg-[#1A1A1A] border border-[#333333] rounded-[10px] px-2.5 py-2.5 text-xs text-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50 outline-none transition-all duration-200 cursor-pointer"
-                        >
-                          {COUNTRY_CODES.map(cc => (
-                            <option key={cc.code} value={cc.code} className="bg-[#1A1A1A] text-white text-xs">{cc.label}</option>
-                          ))}
-                        </select>
-                        <div className="relative flex-1 group">
+                        <div className="relative shrink-0 group">
+                          <select
+                            aria-label="Country code"
+                            value={formData.countryCode}
+                            onChange={(e) => setFormData({ ...formData, countryCode: e.target.value })}
+                            className="w-[122px] sm:w-[138px] appearance-none bg-[#1A1A1A] border border-[#333333] rounded-[10px] pl-2.5 pr-6 py-2.5 text-xs text-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50 focus:shadow-[0_0_8px_rgba(245,158,11,0.15)] outline-none transition-all duration-200 cursor-pointer"
+                          >
+                            {COUNTRY_CODES.map(cc => (
+                              <option key={cc.code} value={cc.code} className="bg-[#1A1A1A] text-white text-xs">{cc.label}</option>
+                            ))}
+                          </select>
+                          <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#9A9A9A] group-focus-within:text-amber-500 transition-colors duration-200" />
+                        </div>
+                        <div className="relative flex-1 min-w-0 group">
                           <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#9A9A9A] group-focus-within:text-amber-500 transition-colors duration-200" />
                           <input
                             type="tel"
@@ -1046,72 +1065,70 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
 
 
       {/* Footer */}
-      <footer className="bg-brand-graphite border-t border-brand-stone/10 mt-20">
-        <div className="max-w-7xl mx-auto px-6 py-12 space-y-6">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 border-b border-brand-stone/10 pb-8">
-            <div className="space-y-4">
-              <a href="https://www.11estates.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 group">
-                <div className="w-7 h-7 bg-white text-brand-charcoal rounded flex items-center justify-center font-serif text-sm font-semibold tracking-tighter select-none group-hover:bg-brand-silver transition-colors">
+      <footer className="bg-black py-20 border-t border-brand-stone/20 mt-20">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-16 mb-20">
+            <div className="col-span-1 md:col-span-2">
+              <a href="https://www.11estates.com/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 mb-8 group">
+                <div className="w-8 h-8 border border-white flex items-center justify-center font-serif text-xl text-white group-hover:bg-white group-hover:text-brand-charcoal transition-colors">
                   11
                 </div>
                 <span className="font-serif text-2xl tracking-tight uppercase text-white">Estates</span>
               </a>
-              <p className="text-sm font-light text-brand-silver/80 leading-relaxed max-w-md">
-                A premium national commercial real estate advisory firm built for enterprises, investors, and developers across India.
+              <p className="text-brand-silver font-light max-w-sm leading-relaxed mb-4">
+                A premium national real estate advisory firm built for enterprises, investors, and developers across India.
               </p>
-              <div className="space-y-1 font-mono text-[9px] tracking-widest text-brand-silver/45 uppercase leading-normal">
-                <p>Unit 127, The Summit Business Bay</p>
-                <p>Gundavali, Andheri East, Mumbai,</p>
-                <p>Maharashtra 400093</p>
+              <div className="mb-8">
+                <p className="text-brand-stone text-[10px] font-medium leading-relaxed uppercase tracking-wider mb-2">
+                  Unit 127, The Summit Business Bay<br />
+                  Gundavali, Andheri East, Mumbai,<br />
+                  Maharashtra 400093
+                </p>
+                <a href="mailto:priyanka@11estates.com" className="text-brand-silver hover:text-white text-xs font-light tracking-wide transition-colors">
+                  priyanka@11estates.com
+                </a>
               </div>
-              <p className="text-xs text-brand-silver/70">
-                <a href="mailto:priyanka@11estates.com" className="hover:text-white transition-colors">priyanka@11estates.com</a>
-              </p>
-              <div className="flex gap-6 font-mono text-[9px] tracking-widest uppercase text-brand-silver/60 pt-4">
-                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Linkedin</a>
-                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Twitter</a>
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Instagram</a>
+              <div className="flex gap-6 grayscale opacity-50 text-white">
+                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="text-[10px] uppercase tracking-widest font-bold hover:opacity-100 transition-opacity">LinkedIn</a>
+                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="text-[10px] uppercase tracking-widest font-bold hover:opacity-100 transition-opacity">Facebook</a>
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="text-[10px] uppercase tracking-widest font-bold hover:opacity-100 transition-opacity">Instagram</a>
               </div>
             </div>
 
-            {/* Middle Columns Grid */}
-            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-8 lg:justify-end">
-              {/* Advisory Hubs */}
-              <div className="space-y-4">
-                <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-white font-semibold">Advisory Hubs</p>
-                <ul className="space-y-2.5 text-xs text-brand-silver/75 font-light">
-                  <li><a href="https://www.11estates.com/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Commercial Leasing</a></li>
-                  <li><a href="https://www.11estates.com/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Enterprise Expansion</a></li>
-                  <li><a href="https://www.11estates.com/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Commercial Investments</a></li>
-                  <li><a href="https://www.11estates.com/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Industrial & Logistics</a></li>
-                  <li><a href="https://www.11estates.com/residential" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Curated Residential</a></li>
-                </ul>
-              </div>
+            {/* Advisory Hubs */}
+            <div>
+              <h4 className="text-[10px] uppercase tracking-[0.3em] font-bold text-white mb-8">Advisory Hubs</h4>
+              <ul className="space-y-4 text-brand-silver text-sm font-light">
+                <li><a href="https://www.11estates.com/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Commercial Leasing</a></li>
+                <li><a href="https://www.11estates.com/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Enterprise Expansion</a></li>
+                <li><a href="https://www.11estates.com/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Commercial Investments</a></li>
+                <li><a href="https://www.11estates.com/commercial" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Industrial &amp; Logistics</a></li>
+                <li><a href="https://www.11estates.com/residential" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Curated Residential</a></li>
+              </ul>
+            </div>
 
-              {/* Corporate */}
-              <div className="space-y-4">
-                <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-white font-semibold">Corporate</p>
-                <ul className="space-y-2.5 text-xs text-brand-silver/75 font-light">
-                  <li><a href="https://www.11estates.com/#insights" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Insights & Intelligence</a></li>
-                  <li><a href="https://www.11estates.com/#contact" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Contact Advisory</a></li>
-                </ul>
-              </div>
+            {/* Corporate */}
+            <div>
+              <h4 className="text-[10px] uppercase tracking-[0.3em] font-bold text-white mb-8">Corporate</h4>
+              <ul className="space-y-4 text-brand-silver text-sm font-light">
+                <li><a href="https://www.11estates.com/#insights" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Insights &amp; Intelligence</a></li>
+                <li><a href="https://www.11estates.com/#contact" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Contact Advisory</a></li>
+                <li><a href="https://www.11estates.com/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Privacy Policy</a></li>
+                <li><a href="https://www.11estates.com/terms" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Terms of Service</a></li>
+              </ul>
             </div>
           </div>
 
           {/* Bottom Bar */}
-          <div className="border-t border-brand-stone/10 pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[9px] font-mono tracking-widest text-brand-silver/45 uppercase">
-            <p>© 2026 11 Estates Private Limited. All rights reserved.</p>
-            <div className="flex gap-6">
-              <a href="https://www.11estates.com/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Privacy Policy</a>
-              <a href="https://www.11estates.com/terms" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Terms of Service</a>
+          <div className="pt-8 border-t border-brand-stone/10 flex flex-col md:flex-row justify-between gap-6">
+            <p className="text-brand-stone text-[10px] uppercase tracking-[0.2em] font-medium">
+              © 2026 11 Estates Private Limited. All Rights Reserved.
+            </p>
+            <div className="flex gap-8 text-brand-stone text-[10px] uppercase tracking-[0.2em] font-medium">
+              <a href="https://www.11estates.com/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-brand-silver transition-colors">Privacy Policy</a>
+              <a href="https://www.11estates.com/terms" target="_blank" rel="noopener noreferrer" className="hover:text-brand-silver transition-colors">Terms of Service</a>
             </div>
           </div>
-
-          {/* Compliance Disclaimer */}
-          <p className="text-[10px] text-brand-silver/30 leading-relaxed font-light whitespace-pre-line border-t border-brand-stone/5 pt-4">
-            {data?.legalInfo?.trim() || "Disclaimer: The content provided on this page is for information purposes only. This website is a private initiative managed by 11 Estates, a real estate advisory company, and does not represent the official platform of the developer. All visuals, specifications, and prices are subject to developer amendments."}
-          </p>
         </div>
       </footer>
 
