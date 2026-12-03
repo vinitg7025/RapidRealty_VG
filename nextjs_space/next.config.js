@@ -15,9 +15,9 @@ const nextConfig = {
     ignoreBuildErrors: false,
   },
   images: {
-    // Keep unoptimized ONLY for local runs or static export; on Vercel this stays false so
-    // images are auto-resized to device size and served as WebP.
-    unoptimized: !process.env.VERCEL || process.env.NEXT_OUTPUT_MODE === 'export',
+    // Bypass Next.js/Vercel image optimization globally so pre-optimized assets (e.g. R2 .webp)
+    // are served directly without consuming Vercel image transformations.
+    unoptimized: true,
     remotePatterns: [
       { protocol: 'https', hostname: '**.r2.dev' },
       { protocol: 'https', hostname: '**.r2.cloudflarestorage.com' },
