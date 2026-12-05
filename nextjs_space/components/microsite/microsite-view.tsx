@@ -531,43 +531,6 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
                   {data.projectDescription}
                 </p>
               )}
-
-              {/* Server-Rendered Project Fact Sheet */}
-              <div className="bg-[#1a1a1a] border border-[#4a4a4a]/15 rounded-lg p-5 md:p-6 max-w-4xl">
-                <p className="font-mono text-[10px] tracking-[0.25em] uppercase text-[#f59e0b] mb-4">
-                  Project Fact Sheet
-                </p>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
-                  <div>
-                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">Developer</dt>
-                    <dd className="text-sm font-medium text-white mt-0.5">{factSheet.developer}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">Micro-Market</dt>
-                    <dd className="text-sm font-medium text-white mt-0.5">{factSheet.microMarket}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">Configurations</dt>
-                    <dd className="text-sm font-medium text-white mt-0.5">{factSheet.configurations}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">Carpet Area</dt>
-                    <dd className="text-sm font-medium text-white mt-0.5">{factSheet.carpetArea}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">Price Range</dt>
-                    <dd className="text-sm font-medium text-[#f59e0b] mt-0.5">{factSheet.priceRange}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">Possession Date</dt>
-                    <dd className="text-sm font-medium text-white mt-0.5">{factSheet.possessionDate}</dd>
-                  </div>
-                  <div className="sm:col-span-2 lg:col-span-3 pt-2 border-t border-[#4a4a4a]/10">
-                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">MahaRERA ID</dt>
-                    <dd className="text-sm font-mono font-semibold text-white mt-0.5">{factSheet.mahareraId}</dd>
-                  </div>
-                </dl>
-              </div>
               
               {/* Highlights using premium editorial callouts */}
               {highlights.length > 0 && highlights[0] && (
