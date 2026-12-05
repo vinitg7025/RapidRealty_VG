@@ -15,6 +15,15 @@ export function getSiteUrl(): string {
   return normalized;
 }
 
+export function getAssetOrigin(): string {
+  const configured = process.env.NEXT_PUBLIC_ASSET_PREFIX;
+  if (configured) return configured.replace(/\/+$/, '');
+  if (process.env.VERCEL_ENV === 'production') {
+    return 'https://app.11estates.com';
+  }
+  return getSiteUrl();
+}
+
 export function getCanonicalUrl(path: string): string {
   const baseUrl = getSiteUrl();
   if (!path || path === '/') return baseUrl;
@@ -345,12 +354,13 @@ export function buildProjectBuyerFaqs(microsite: any, factSheetInput?: ProjectFa
 
 export function generateOrganizationSchema() {
   const siteUrl = getSiteUrl();
+  const assetOrigin = getAssetOrigin();
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: '11 Estates',
     url: siteUrl,
-    logo: `${siteUrl}/og-image.png`,
+    logo: `${assetOrigin}/og-image.png`,
   };
 }
 
@@ -600,7 +610,8 @@ export function constructMetadata(input: MetadataInput): Metadata {
   const { title, description, path, ogImage, noindex = false, alternates = [] } = input;
   const canonicalUrl = getCanonicalUrl(path);
   const siteUrl = getSiteUrl();
-  const defaultOg = `${siteUrl}/og-image.png`;
+  const assetOrigin = getAssetOrigin();
+  const defaultOg = `${assetOrigin}/og-image.png`;
   const resolvedOg = ogImage || defaultOg;
 
   const alternateLanguages: Record<string, string> = {};

@@ -11,18 +11,22 @@ const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mon
 
 export const dynamic = 'force-dynamic';
 
+const assetOrigin =
+  process.env.NEXT_PUBLIC_ASSET_PREFIX ||
+  (process.env.VERCEL_ENV === 'production' ? 'https://app.11estates.com' : '');
+
 export const metadata = {
   title: '11 Estates - Microsite Generator',
   description: 'Create professional real estate microsites instantly',
-  metadataBase: new URL(process.env.NEXTAUTH_URL || 'http://localhost:3000'),
+  metadataBase: new URL(process.env.NEXTAUTH_URL || 'https://www.11estates.com'),
   icons: {
-    icon: '/favicon.svg',
-    shortcut: '/favicon.svg',
+    icon: `${assetOrigin}/favicon.svg`,
+    shortcut: `${assetOrigin}/favicon.svg`,
   },
   openGraph: {
     title: '11 Estates - Microsite Generator',
     description: 'Create professional real estate microsites instantly',
-    images: ['/og-image.png'],
+    images: [`${assetOrigin}/og-image.png`],
   },
 };
 
@@ -30,7 +34,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${playfair.variable} ${jetbrainsMono.variable} font-sans`}>
-        <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <Providers>
             {children}

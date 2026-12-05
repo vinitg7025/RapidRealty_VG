@@ -191,7 +191,12 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
 
   useEffect(() => {
     if (initialData) return;
-    fetch(`/api/microsites/public/${slug}`)
+    const apiOrigin =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'www.11estates.com' || window.location.hostname === '11estates.com')
+        ? 'https://app.11estates.com'
+        : '';
+    fetch(`${apiOrigin}/api/microsites/public/${slug}`)
       .then((r) => r.json())
       .then((d) => { if (!d?.error) setData(d); })
       .catch(() => {})
@@ -279,7 +284,12 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
       const isPreview = typeof window !== 'undefined'
         ? new URLSearchParams(window.location.search).get('preview') === 'true'
         : false;
-      const res = await fetch('/api/leads/submit', {
+      const apiOrigin =
+        typeof window !== 'undefined' &&
+        (window.location.hostname === 'www.11estates.com' || window.location.hostname === '11estates.com')
+          ? 'https://app.11estates.com'
+          : '';
+      const res = await fetch(`${apiOrigin}/api/leads/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

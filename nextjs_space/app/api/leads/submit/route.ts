@@ -4,8 +4,34 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { sendLeadNotificationEmail } from '@/lib/email';
 
+const ALLOWED_ORIGINS = new Set([
+  'https://www.11estates.com',
+  'https://11estates.com',
+  'https://app.11estates.com',
+]);
+
+function getCorsHeaders(request: Request): Record<string, string> {
+  const origin = request.headers.get('origin') || '';
+  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : 'https://www.11estates.com';
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    Vary: 'Origin',
+  };
+}
+
+export async function OPTIONS(request: Request) {
+  return new NextResponse(null, {
+    status: 204,
+    headers: getCorsHeaders(request),
+  });
+}
+
 // Public route - no auth needed for lead submission
 export async function POST(request: Request) {
+  const corsHeaders = getCorsHeaders(request);
+
   try {
     const body = await request.json();
     const {
@@ -27,11 +53,11 @@ export async function POST(request: Request) {
     const trimmedMessage = typeof message === 'string' ? message.trim() : '';
 
     if ((!micrositeId && !micrositeSlug) || !trimmedName || !trimmedPhone) {
-      return NextResponse.json({ error: 'Name and phone are required' }, { status: 400 });
+      return NextResponse.json({ error: 'Name and phone are required' }, { status: 400, headers: corsHeaders });
     }
 
     if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      return NextResponse.json({ error: 'Please enter a valid email address' }, { status: 400 });
+      return NextResponse.json({ error: 'Please enter a valid email address' }, { status: 400, headers: corsHeaders });
     }
 
     const microsite = micrositeId
@@ -39,7 +65,7 @@ export async function POST(request: Request) {
       : await prisma.microsite.findUnique({ where: { slug: micrositeSlug } });
 
     if (!microsite || (microsite.status !== 'PUBLISHED' && !isPreview)) {
-      return NextResponse.json({ error: 'Project not found' }, { status: 404 });
+      return NextResponse.json({ error: 'Project not found' }, { status: 404, headers: corsHeaders });
     }
 
     const lead = await prisma.lead.create({
@@ -80,14 +106,17 @@ export async function POST(request: Request) {
       console.error('Lead notification email failed:', emailResult.error);
     }
 
-    return NextResponse.json({
-      success: true,
-      leadId: lead.id,
-      emailSent: emailResult.sent,
-      ...(emailResult.provider ? { emailProvider: emailResult.provider } : {}),
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        leadId: lead.id,
+        emailSent: emailResult.sent,
+        ...(emailResult.provider ? { emailProvider: emailResult.provider } : {}),
+      },
+      { headers: corsHeaders }
+    );
   } catch (error: any) {
     console.error('Lead submit error:', error);
-    return NextResponse.json({ error: 'Failed to submit' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to submit' }, { status: 500, headers: corsHeaders });
   }
 }

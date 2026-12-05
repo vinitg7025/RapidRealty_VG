@@ -12,7 +12,7 @@ import {
   generateOrganizationSchema,
   generateRealEstateListingSchema,
   generateSectionMetadata,
-  getSiteUrl,
+  getAssetOrigin,
 } from '@/lib/seo';
 
 export default async function MicrositePage({
@@ -130,8 +130,8 @@ export async function generateMetadata({
     sectionSlug,
   });
 
-  const siteUrl = getSiteUrl();
-  let ogImageUrl = `${siteUrl}/og-image.png`;
+  const assetOrigin = getAssetOrigin();
+  let ogImageUrl = `${assetOrigin}/og-image.png`;
 
   const heroImages = microsite.heroImageUrls ?? [];
   if (Array.isArray(heroImages) && heroImages.length > 0 && heroImages[0]) {
@@ -139,7 +139,7 @@ export async function generateMetadata({
     if (fileUrl.startsWith('http')) {
       ogImageUrl = fileUrl;
     } else {
-      ogImageUrl = `${siteUrl}${fileUrl.startsWith('/') ? '' : '/'}${fileUrl}`;
+      ogImageUrl = `${assetOrigin}${fileUrl.startsWith('/') ? '' : '/'}${fileUrl}`;
     }
   }
 

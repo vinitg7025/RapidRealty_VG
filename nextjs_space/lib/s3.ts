@@ -81,7 +81,11 @@ export async function getFileUrl(cloud_storage_path: string, contentType: string
 
   // 2. Local uploads fallback
   if (cloud_storage_path.startsWith('local-uploads/') || cloud_storage_path.startsWith('/local-uploads/')) {
-    return '/' + cloud_storage_path.replace(/^\/+/, '');
+    const relPath = '/' + cloud_storage_path.replace(/^\/+/, '');
+    const assetOrigin =
+      process.env.NEXT_PUBLIC_ASSET_PREFIX ||
+      (process.env.VERCEL_ENV === 'production' ? 'https://app.11estates.com' : '');
+    return assetOrigin ? `${assetOrigin.replace(/\/+$/, '')}${relPath}` : relPath;
   }
 
   // 3. Configurable Cloudflare R2 Public Base URL (from R2_PUBLIC_URL env var)
