@@ -8,10 +8,10 @@ import {
   ArrowUpDown, Flame, Droplet, PhoneCall, BookOpen, Tv, Scissors, Baby, Heart, ChevronRight as ChevronRightIcon,
   Percent, Handshake, Compass, ExternalLink
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import Image from 'next/image';
-import { generateImageAltText } from '@/lib/seo';
+import { buildProjectBuyerFaqs, buildProjectFactSheet, generateImageAltText } from '@/lib/seo';
 
 interface MicrositeViewProps {
   slug: string;
@@ -174,7 +174,7 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
   const [submitted, setSubmitted] = useState(false);
   const [activeFloorPlanTab, setActiveFloorPlanTab] = useState(0);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
-  const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(null);
+  const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(0);
   const [pdfViewerUrl, setPdfViewerUrl] = useState<string | null>(null);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
 
@@ -346,10 +346,13 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
   const hasConfigFloorPlans = configFloorPlans.length > 0;
   const hasLegacyFloorPlans = floorPlanUrls.length > 0;
 
+  const factSheet = buildProjectFactSheet(data);
+  const projectBuyerFaqs = buildProjectBuyerFaqs(data, factSheet);
+
   const visibleSections = SECTIONS.filter(s => {
     if (s.id === 'builder') {
       const hasBuilder = !!data?.builderDescription;
-      const hasRera = reraQrCodes.length > 0 && reraQrCodes[0]?.qrImageUrl;
+      const hasRera = (reraQrCodes.length > 0 && reraQrCodes[0]?.qrImageUrl) || !!data?.reraNumber;
       return hasBuilder || hasRera;
     }
     return true;
@@ -517,6 +520,43 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
                   {data.projectDescription}
                 </p>
               )}
+
+              {/* Server-Rendered Project Fact Sheet */}
+              <div className="bg-[#1a1a1a] border border-[#4a4a4a]/15 rounded-lg p-5 md:p-6 max-w-4xl">
+                <p className="font-mono text-[10px] tracking-[0.25em] uppercase text-[#f59e0b] mb-4">
+                  Project Fact Sheet
+                </p>
+                <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                  <div>
+                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">Developer</dt>
+                    <dd className="text-sm font-medium text-white mt-0.5">{factSheet.developer}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">Micro-Market</dt>
+                    <dd className="text-sm font-medium text-white mt-0.5">{factSheet.microMarket}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">Configurations</dt>
+                    <dd className="text-sm font-medium text-white mt-0.5">{factSheet.configurations}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">Carpet Area</dt>
+                    <dd className="text-sm font-medium text-white mt-0.5">{factSheet.carpetArea}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">Price Range</dt>
+                    <dd className="text-sm font-medium text-[#f59e0b] mt-0.5">{factSheet.priceRange}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">Possession Date</dt>
+                    <dd className="text-sm font-medium text-white mt-0.5">{factSheet.possessionDate}</dd>
+                  </div>
+                  <div className="sm:col-span-2 lg:col-span-3 pt-2 border-t border-[#4a4a4a]/10">
+                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#a3a3a3]/70">MahaRERA ID</dt>
+                    <dd className="text-sm font-mono font-semibold text-white mt-0.5">{factSheet.mahareraId}</dd>
+                  </div>
+                </dl>
+              </div>
               
               {/* Highlights using premium editorial callouts */}
               {highlights.length > 0 && highlights[0] && (
@@ -747,7 +787,7 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
             )}
 
             {/* Builder & RERA Info */}
-            {(data?.builderDescription || (reraQrCodes.length > 0 && reraQrCodes[0]?.qrImageUrl)) && (
+            {(data?.builderDescription || (reraQrCodes.length > 0 && reraQrCodes[0]?.qrImageUrl) || !!data?.reraNumber) && (
               <section ref={(el) => { sectionRefs.current['builder'] = el; }} id="builder" className="space-y-6 pt-4">
                 <div className="flex items-center gap-3 font-mono text-[9px] tracking-[0.3em] text-[#f59e0b] uppercase">
                   <span>{data?.projectName || projectName}</span>
@@ -841,32 +881,39 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
                     </div>
                   )}
 
-                  {/* RERA QR Codes inside same block */}
-                  {reraQrCodes.length > 0 && reraQrCodes[0]?.qrImageUrl && (
+                  {/* RERA QR Codes / Registration ID inside same block */}
+                  {((reraQrCodes.length > 0 && reraQrCodes[0]?.qrImageUrl) || !!data?.reraNumber) && (
                     <div className={`pt-6 ${data?.builderDescription ? 'border-t border-[#4a4a4a]/10' : ''} space-y-4`}>
                       <h3 className="text-xs font-mono uppercase tracking-widest text-[#f59e0b] mb-1">RERA Status</h3>
-                      <div className={`grid gap-6 ${reraQrCodes.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}`}>
-                        {reraQrCodes.filter((r: any) => r?.qrImageUrl).map((r: any, i: number) => (
-                          <div key={i} className="flex items-center gap-4 bg-[#121212]/40 border border-[#4a4a4a]/10 rounded-lg p-4">
-                            <div className="w-20 h-20 flex-shrink-0 bg-white rounded p-1">
-                              <Image src={r.qrImageUrl} alt={`${data?.projectName ?? ''} ${r.towerName ? r.towerName + ' ' : ''}RERA QR Code`} width={80} height={80} className="w-full h-full object-contain cursor-zoom-in hover:opacity-95 transition-opacity duration-300" onClick={() => setLightboxImage(r.qrImageUrl)} />
+                      {reraQrCodes.length > 0 && reraQrCodes[0]?.qrImageUrl ? (
+                        <div className={`grid gap-6 ${reraQrCodes.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}`}>
+                          {reraQrCodes.filter((r: any) => r?.qrImageUrl).map((r: any, i: number) => (
+                            <div key={i} className="flex items-center gap-4 bg-[#121212]/40 border border-[#4a4a4a]/10 rounded-lg p-4">
+                              <div className="w-20 h-20 flex-shrink-0 bg-white rounded p-1">
+                                <Image src={r.qrImageUrl} alt={`${data?.projectName ?? ''} ${r.towerName ? r.towerName + ' ' : ''}RERA QR Code`} width={80} height={80} className="w-full h-full object-contain cursor-zoom-in hover:opacity-95 transition-opacity duration-300" onClick={() => setLightboxImage(r.qrImageUrl)} />
+                              </div>
+                              <div className="space-y-1">
+                                {r?.towerName && (
+                                  <p className="text-sm font-serif text-white font-medium">{r.towerName}</p>
+                                )}
+                                {r?.reraNumber && (
+                                  <p className="text-xs font-mono text-[#f59e0b] font-semibold">{r.reraNumber}</p>
+                                )}
+                              </div>
                             </div>
-                            <div className="space-y-1">
-                              {r?.towerName && (
-                                <p className="text-sm font-serif text-white font-medium">{r.towerName}</p>
-                              )}
-                              {r?.reraNumber && (
-                                <p className="text-xs font-mono text-[#f59e0b] font-semibold">{r.reraNumber}</p>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="bg-[#121212]/40 border border-[#4a4a4a]/10 rounded-lg p-4">
+                          <p className="text-xs font-mono uppercase tracking-wider text-[#a3a3a3]/70">MahaRERA Registration Number</p>
+                          <p className="text-sm font-mono text-[#f59e0b] font-semibold mt-1">{data.reraNumber}</p>
+                        </div>
+                      )}
                     </div>
                   )}
 
                   {/* Legal info / disclaimer */}
-                  <div className={`pt-4 ${!(reraQrCodes.length > 0 && reraQrCodes[0]?.qrImageUrl) && data?.builderDescription ? 'pt-6 border-t border-[#4a4a4a]/10' : 'border-t border-[#4a4a4a]/5'}`}>
+                  <div className={`pt-4 ${!((reraQrCodes.length > 0 && reraQrCodes[0]?.qrImageUrl) || !!data?.reraNumber) && data?.builderDescription ? 'pt-6 border-t border-[#4a4a4a]/10' : 'border-t border-[#4a4a4a]/5'}`}>
                     <p className="text-[10px] text-[#a3a3a3]/40 leading-relaxed font-light whitespace-pre-line">
                       {data?.legalInfo?.trim() || "The content is for information purposes only and does not constitute an offer to avail of any service. Prices mentioned are subject to change without notice. The images are for illustration purposes only. 11 Estates acts solely as a real estate advisory platform and not as a developer."}
                     </p>
@@ -886,15 +933,27 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
               </h2>
               
               <div className="space-y-2.5 max-w-3xl">
-                {ELEVEN_ESTATES_FAQS.map((f: any, i: number) => (
+                {projectBuyerFaqs.map((f, i) => (
                   <FaqItem
-                    key={i}
+                    key={`project-faq-${i}`}
                     question={f.question}
                     answer={f.answer}
                     isOpen={activeFaqIndex === i}
                     onToggle={() => setActiveFaqIndex(activeFaqIndex === i ? null : i)}
                   />
                 ))}
+                {ELEVEN_ESTATES_FAQS.map((f: any, i: number) => {
+                  const faqIdx = projectBuyerFaqs.length + i;
+                  return (
+                    <FaqItem
+                      key={`advisory-faq-${i}`}
+                      question={f.question}
+                      answer={f.answer}
+                      isOpen={activeFaqIndex === faqIdx}
+                      onToggle={() => setActiveFaqIndex(activeFaqIndex === faqIdx ? null : faqIdx)}
+                    />
+                  );
+                })}
               </div>
             </section>
 
@@ -1250,24 +1309,18 @@ function FaqItem({ question, answer, isOpen, onToggle }: { question: string; ans
         </div>
       </button>
 
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{
-              height: { duration: isOpen ? 0.25 : 0.18, ease: isOpen ? 'easeOut' : 'easeIn' },
-              opacity: { duration: 0.18, ease: 'linear' }
-            }}
-            className="overflow-hidden"
-          >
-            <div className="px-6 pb-8 md:px-8 md:pb-10 pt-0 text-[#a3a3a3]/90 text-sm font-light leading-relaxed border-t border-[#4a4a4a]/5">
-              {answer}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div
+        aria-hidden={!isOpen}
+        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+          isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="px-6 pb-8 md:px-8 md:pb-10 pt-0 text-[#a3a3a3]/90 text-sm font-light leading-relaxed border-t border-[#4a4a4a]/5">
+            {answer}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

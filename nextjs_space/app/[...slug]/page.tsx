@@ -4,12 +4,15 @@ import MicrositeView from '@/components/microsite/microsite-view';
 import { notFound, redirect } from 'next/navigation';
 import { getMicrositeBySlug, APPROVED_SECTIONS, RESERVED_SLUGS } from '@/lib/microsite-data';
 import {
-  generateOrganizationSchema,
+  buildProjectBuyerFaqs,
+  buildProjectFactSheet,
+  constructMetadata,
   generateBreadcrumbSchema,
   generateFAQSchema,
-  generateResidenceSchema,
+  generateOrganizationSchema,
+  generateRealEstateListingSchema,
   generateSectionMetadata,
-  constructMetadata
+  getSiteUrl,
 } from '@/lib/seo';
 
 export default async function MicrositePage({
@@ -20,7 +23,7 @@ export default async function MicrositePage({
   searchParams: { preview?: string };
 }) {
   const slugParts = params?.slug ?? [];
-  
+
   if (slugParts.length < 2 || slugParts.length > 3) {
     notFound();
   }
@@ -49,8 +52,8 @@ export default async function MicrositePage({
   }
 
   const microsite = result as any;
-  const pricing = microsite.pricingData ?? [];
-  const faqs = microsite.faqs ?? [];
+  const factSheet = buildProjectFactSheet(microsite);
+  const projectFaqs = buildProjectBuyerFaqs(microsite, factSheet);
 
   const orgSchema = generateOrganizationSchema();
   const breadcrumbSchema = generateBreadcrumbSchema(
@@ -59,18 +62,8 @@ export default async function MicrositePage({
     microsite.projectName,
     projectSlug
   );
-  const residenceSchema = generateResidenceSchema(
-    microsite.projectName,
-    microsite.builderName,
-    microsite.location,
-    microsite.city,
-    microsite.projectDescription,
-    microsite.projectType,
-    pricing,
-    builderSlug,
-    projectSlug
-  );
-  const faqSchema = generateFAQSchema(faqs);
+  const realEstateListingSchema = generateRealEstateListingSchema(microsite, factSheet);
+  const faqSchema = generateFAQSchema(projectFaqs);
 
   return (
     <>
@@ -84,7 +77,7 @@ export default async function MicrositePage({
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(residenceSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(realEstateListingSchema) }}
       />
       {faqSchema && (
         <script
@@ -137,7 +130,8 @@ export async function generateMetadata({
     sectionSlug,
   });
 
-  let ogImageUrl = 'https://www.11estates.com/og-image.png';
+  const siteUrl = getSiteUrl();
+  let ogImageUrl = `${siteUrl}/og-image.png`;
 
   const heroImages = microsite.heroImageUrls ?? [];
   if (Array.isArray(heroImages) && heroImages.length > 0 && heroImages[0]) {
@@ -145,15 +139,16 @@ export async function generateMetadata({
     if (fileUrl.startsWith('http')) {
       ogImageUrl = fileUrl;
     } else {
-      ogImageUrl = `https://www.11estates.com${fileUrl.startsWith('/') ? '' : '/'}${fileUrl}`;
+      ogImageUrl = `${siteUrl}${fileUrl.startsWith('/') ? '' : '/'}${fileUrl}`;
     }
   }
 
+  // Always consolidate canonical authority onto https://www.11estates.com/[builder]/[project]
   return constructMetadata({
     title,
     description,
-    path: sectionSlug ? `${fullSlug}/${sectionSlug}` : fullSlug,
+    path: fullSlug,
     ogImage: ogImageUrl,
-    noindex: !isPublished,
+    noindex: !isPublished || isPreview,
   });
 }
