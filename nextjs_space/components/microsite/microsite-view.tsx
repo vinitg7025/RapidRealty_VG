@@ -174,7 +174,8 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
   const [submitted, setSubmitted] = useState(false);
   const [activeFloorPlanTab, setActiveFloorPlanTab] = useState(0);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
-  const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(0);
+  const [activeFaqTab, setActiveFaqTab] = useState<'11estates' | 'project'>('11estates');
+  const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(null);
   const [pdfViewerUrl, setPdfViewerUrl] = useState<string | null>(null);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
 
@@ -906,29 +907,75 @@ export default function MicrositeView({ slug, projectName, sectionSlug, initialD
               <h2 className="text-4xl md:text-5.5xl font-serif text-white tracking-tight leading-none">
                 Frequently Asked <span className="italic text-[#a3a3a3]/90">Questions</span>
               </h2>
-              
-              <div className="space-y-2.5 max-w-3xl">
+
+              {/* FAQ Category Tabs */}
+              <div role="tablist" aria-label="FAQ Categories" className="flex flex-wrap gap-3 pt-1">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeFaqTab === '11estates'}
+                  onClick={() => {
+                    setActiveFaqTab('11estates');
+                    setActiveFaqIndex(null);
+                  }}
+                  className={`px-5 py-2.5 rounded text-[11px] font-mono uppercase tracking-[0.2em] transition-all duration-200 border cursor-pointer ${
+                    activeFaqTab === '11estates'
+                      ? 'bg-[#f59e0b]/10 text-[#f59e0b] border-[#f59e0b] font-semibold'
+                      : 'bg-[#1a1a1a] text-[#a3a3a3] border-[#4a4a4a]/25 font-medium hover:text-white hover:border-[#4a4a4a]/50'
+                  }`}
+                >
+                  Why 11 Estates
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeFaqTab === 'project'}
+                  onClick={() => {
+                    setActiveFaqTab('project');
+                    setActiveFaqIndex(null);
+                  }}
+                  className={`px-5 py-2.5 rounded text-[11px] font-mono uppercase tracking-[0.2em] transition-all duration-200 border cursor-pointer ${
+                    activeFaqTab === 'project'
+                      ? 'bg-[#f59e0b]/10 text-[#f59e0b] border-[#f59e0b] font-semibold'
+                      : 'bg-[#1a1a1a] text-[#a3a3a3] border-[#4a4a4a]/25 font-medium hover:text-white hover:border-[#4a4a4a]/50'
+                  }`}
+                >
+                  Project Details
+                </button>
+              </div>
+
+              {/* Tab 1: Why 11 Estates FAQs */}
+              <div
+                role="tabpanel"
+                hidden={activeFaqTab !== '11estates'}
+                className={activeFaqTab === '11estates' ? 'space-y-2.5 max-w-3xl' : 'hidden'}
+              >
+                {ELEVEN_ESTATES_FAQS.map((f: any, i: number) => (
+                  <FaqItem
+                    key={`advisory-faq-${i}`}
+                    question={f.question}
+                    answer={f.answer}
+                    isOpen={activeFaqTab === '11estates' && activeFaqIndex === i}
+                    onToggle={() => setActiveFaqIndex(activeFaqIndex === i ? null : i)}
+                  />
+                ))}
+              </div>
+
+              {/* Tab 2: Project-Specific Buyer FAQs (kept in DOM for SSR/SEO) */}
+              <div
+                role="tabpanel"
+                hidden={activeFaqTab !== 'project'}
+                className={activeFaqTab === 'project' ? 'space-y-2.5 max-w-3xl' : 'hidden'}
+              >
                 {projectBuyerFaqs.map((f, i) => (
                   <FaqItem
                     key={`project-faq-${i}`}
                     question={f.question}
                     answer={f.answer}
-                    isOpen={activeFaqIndex === i}
+                    isOpen={activeFaqTab === 'project' && activeFaqIndex === i}
                     onToggle={() => setActiveFaqIndex(activeFaqIndex === i ? null : i)}
                   />
                 ))}
-                {ELEVEN_ESTATES_FAQS.map((f: any, i: number) => {
-                  const faqIdx = projectBuyerFaqs.length + i;
-                  return (
-                    <FaqItem
-                      key={`advisory-faq-${i}`}
-                      question={f.question}
-                      answer={f.answer}
-                      isOpen={activeFaqIndex === faqIdx}
-                      onToggle={() => setActiveFaqIndex(activeFaqIndex === faqIdx ? null : faqIdx)}
-                    />
-                  );
-                })}
               </div>
             </section>
 
