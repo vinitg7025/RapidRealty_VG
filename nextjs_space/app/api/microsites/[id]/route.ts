@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 
+import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
@@ -124,6 +125,7 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
     }
 
     await prisma.microsite.delete({ where: { id: params.id } });
+    revalidateTag('slug-redirects');
     revalidateMicrositePaths(existing.slug);
     return NextResponse.json({ success: true });
   } catch (error: any) {
@@ -169,6 +171,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
       },
     });
 
+    revalidateMicrositePaths(duplicated.slug);
     return NextResponse.json({ success: true, microsite: duplicated });
   } catch (error: any) {
     console.error('Failed to duplicate:', error);

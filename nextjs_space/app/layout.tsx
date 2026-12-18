@@ -9,8 +9,6 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-display', weight: ['400', '500', '600', '700'] });
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
-export const dynamic = 'force-dynamic';
-
 const assetOrigin =
   process.env.NEXT_PUBLIC_ASSET_PREFIX ||
   (process.env.VERCEL_ENV === 'production' ? 'https://app.11estates.com' : '');

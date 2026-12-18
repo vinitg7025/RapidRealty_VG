@@ -6,6 +6,7 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
 import { getFileUrl } from '@/lib/s3';
+import { revalidateMicrositePaths } from '@/lib/microsite-data';
 import { generateUniqueSlug } from '@/lib/seo-server';
 
 export async function GET(request: Request) {
@@ -20,7 +21,19 @@ export async function GET(request: Request) {
     const microsites = await prisma.microsite.findMany({
       where,
       orderBy: { updatedAt: 'desc' },
-      include: { createdBy: { select: { name: true, email: true } }, _count: { select: { leads: true } } },
+      select: {
+        id: true,
+        slug: true,
+        status: true,
+        projectName: true,
+        builderName: true,
+        location: true,
+        city: true,
+        updatedAt: true,
+        heroImages: true,
+        createdBy: { select: { name: true, email: true } },
+        _count: { select: { leads: true } },
+      },
     });
 
     const resolvedMicrosites = await Promise.all(
@@ -117,6 +130,7 @@ export async function POST(request: Request) {
       },
     });
 
+    revalidateMicrositePaths(microsite.slug);
     return NextResponse.json({ microsite });
   } catch (error: any) {
     console.error(error);
