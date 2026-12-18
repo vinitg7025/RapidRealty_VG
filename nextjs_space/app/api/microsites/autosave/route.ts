@@ -128,6 +128,7 @@ export async function POST(request: Request) {
             createdById: userId,
           },
         });
+        revalidateMicrositePaths(microsite.slug);
         return NextResponse.json({ microsite, isNew: true });
       }
     } else {
@@ -168,6 +169,7 @@ export async function POST(request: Request) {
           createdById: userId,
         },
       });
+      revalidateMicrositePaths(microsite.slug);
       return NextResponse.json({ microsite, isNew: true });
     }
   } catch (error: any) {

@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 
+import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
@@ -89,6 +90,12 @@ export async function PATCH(
       data: updateData,
     });
 
+    revalidateTag('shortlists');
+    revalidateTag(`shortlist-${shortlist.slug}`);
+    if (existing.slug !== shortlist.slug) {
+      revalidateTag(`shortlist-${existing.slug}`);
+    }
+
     return NextResponse.json({ shortlist });
   } catch (error) {
     console.error('PATCH /api/shortlists/[id] error:', error);
@@ -108,7 +115,7 @@ export async function DELETE(
 
     const existing = await prisma.clientShortlist.findUnique({
       where: { id: params.id },
-      select: { id: true },
+      select: { id: true, slug: true },
     });
     if (!existing) {
       return NextResponse.json({ error: 'Shortlist not found' }, { status: 404 });
@@ -117,6 +124,9 @@ export async function DELETE(
     await prisma.clientShortlist.delete({
       where: { id: params.id },
     });
+
+    revalidateTag('shortlists');
+    revalidateTag(`shortlist-${existing.slug}`);
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -1,8 +1,8 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
 import { getFileUrl } from '@/lib/s3';
+import { getCachedMicrositeRow, getCachedSlugRedirect } from '@/lib/microsite-data';
 
 export async function GET(request: Request, { params }: { params: { builderSlug: string; projectSlug: string } }) {
   try {
@@ -10,15 +10,11 @@ export async function GET(request: Request, { params }: { params: { builderSlug:
     const fullSlug = `${builderSlug}/${projectSlug}`;
 
     // 1. Fetch the project where builderSlug and projectSlug match
-    let microsite = await prisma.microsite.findUnique({
-      where: { slug: fullSlug },
-    });
+    const microsite = await getCachedMicrositeRow(fullSlug);
 
     if (!microsite) {
       // Check if redirect exists
-      const redirectRecord = await prisma.slugRedirect.findUnique({
-        where: { oldSlug: fullSlug },
-      });
+      const redirectRecord = await getCachedSlugRedirect(fullSlug);
       
       if (redirectRecord) {
         // Redirect to new URL (HTTP 308 Permanent Redirect)

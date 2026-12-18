@@ -3,15 +3,16 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getFileUrl } from '@/lib/s3';
+import { getCachedMicrositeRow } from '@/lib/microsite-data';
 
 export async function GET(request: Request, { params }: { params: { slug: string[] } }) {
   try {
     const { searchParams } = new URL(request.url);
     const isPreview = searchParams.get('preview') === 'true';
     const fullSlug = (params?.slug ?? []).join('/');
-    const microsite = await prisma.microsite.findUnique({
-      where: { slug: fullSlug },
-    });
+    const microsite = isPreview
+      ? await prisma.microsite.findUnique({ where: { slug: fullSlug } })
+      : await getCachedMicrositeRow(fullSlug);
 
     if (!microsite || (microsite.status !== 'PUBLISHED' && !isPreview)) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 });

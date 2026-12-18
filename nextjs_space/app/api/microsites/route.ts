@@ -5,7 +5,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
-import { getFileUrl } from '@/lib/s3';
+import { queryDashboardMicrositeSummaries } from '@/lib/microsite-cards';
+import { revalidateMicrositePaths } from '@/lib/microsite-data';
 import { generateUniqueSlug } from '@/lib/seo-server';
 
 export async function GET(request: Request) {
@@ -15,33 +16,12 @@ export async function GET(request: Request) {
 
     const userId = (session.user as any).id;
     const role = (session.user as any).role;
-    const where = role === 'ADMIN' ? {} : { createdById: userId };
 
-    const microsites = await prisma.microsite.findMany({
-      where,
-      orderBy: { updatedAt: 'desc' },
-      include: { createdBy: { select: { name: true, email: true } }, _count: { select: { leads: true } } },
-    });
-
-    const resolvedMicrosites = await Promise.all(
-      microsites.map(async (m) => {
-        let thumbnailUrl = '';
-        try {
-          const heroImages = JSON.parse(m.heroImages || '[]');
-          if (Array.isArray(heroImages) && heroImages.length > 0 && heroImages[0]) {
-            thumbnailUrl = await getFileUrl(heroImages[0], 'image/jpeg', true);
-          }
-        } catch (e) {
-          // ignore
-        }
-        return {
-          ...m,
-          thumbnailUrl,
-        };
-      })
+    const microsites = await queryDashboardMicrositeSummaries(
+      role === 'ADMIN' ? undefined : userId
     );
 
-    return NextResponse.json({ microsites: resolvedMicrosites });
+    return NextResponse.json({ microsites });
   } catch (error: any) {
     console.error(error);
     return NextResponse.json({ error: 'Failed' }, { status: 500 });
@@ -117,6 +97,7 @@ export async function POST(request: Request) {
       },
     });
 
+    revalidateMicrositePaths(microsite.slug);
     return NextResponse.json({ microsite });
   } catch (error: any) {
     console.error(error);

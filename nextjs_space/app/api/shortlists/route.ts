@@ -1,10 +1,11 @@
 export const dynamic = 'force-dynamic';
 
+import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { getFileUrl } from '@/lib/s3';
+import { queryShortlistPickerMicrosites } from '@/lib/microsite-cards';
 import {
   extractBlockedBuilderSlugs,
   normalizeShortlistItems,
@@ -22,56 +23,14 @@ export async function GET() {
       prisma.clientShortlist.findMany({
         orderBy: { updatedAt: 'desc' },
       }),
-      prisma.microsite.findMany({
-        where: { status: { not: 'ARCHIVED' } },
-        orderBy: { updatedAt: 'desc' },
-        select: {
-          id: true,
-          slug: true,
-          status: true,
-          projectName: true,
-          builderName: true,
-          location: true,
-          city: true,
-          priceRangeMin: true,
-          priceRangeMax: true,
-          heroImages: true,
-          pricingData: true,
-        },
-      }),
+      queryShortlistPickerMicrosites(),
     ]);
-
-    const resolvedMicrosites = await Promise.all(
-      microsites.map(async (m) => {
-        let thumbnailUrl = '';
-        try {
-          const heroImages = JSON.parse(m.heroImages || '[]');
-          if (Array.isArray(heroImages) && heroImages.length > 0 && heroImages[0]) {
-            thumbnailUrl = await getFileUrl(heroImages[0], 'image/jpeg', true);
-          }
-        } catch {
-          // ignore invalid JSON
-        }
-        return {
-          id: m.id,
-          slug: m.slug,
-          status: m.status,
-          projectName: m.projectName,
-          builderName: m.builderName,
-          location: m.location,
-          city: m.city,
-          priceRangeMin: m.priceRangeMin,
-          priceRangeMax: m.priceRangeMax,
-          thumbnailUrl,
-        };
-      })
-    );
 
     const blockedBuilderSlugs = extractBlockedBuilderSlugs(microsites);
 
     return NextResponse.json({
       shortlists,
-      microsites: resolvedMicrosites,
+      microsites,
       blockedBuilderSlugs,
     });
   } catch (error) {
@@ -138,6 +97,8 @@ export async function POST(request: Request) {
       },
     });
 
+    revalidateTag('shortlists');
+    revalidateTag(`shortlist-${shortlist.slug}`);
     return NextResponse.json({ shortlist }, { status: 201 });
   } catch (error) {
     console.error('POST /api/shortlists error:', error);

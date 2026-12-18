@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 
+import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
@@ -49,6 +50,7 @@ export async function POST(request: Request) {
       await prisma.microsite.deleteMany({
         where: { id: { in: ids }, ...authWhere },
       });
+      revalidateTag('slug-redirects');
       targetSites.forEach(s => revalidateMicrositePaths(s.slug));
       return NextResponse.json({ success: true, message: `${ids.length} microsites deleted.` });
     }
