@@ -143,8 +143,10 @@ export const getMicrositeBySlug = cache(async (fullSlug: string, isPreview: bool
     })
   );
 
+  const { latitude: _latitude, longitude: _longitude, ...publicMicrosite } = microsite;
+
   return {
-    ...microsite,
+    ...publicMicrosite,
     heroImageUrls,
     galleryImageUrls,
     floorPlanUrls,

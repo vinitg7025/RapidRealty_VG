@@ -6,6 +6,7 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { generateUniqueSlug } from '@/lib/seo-server';
 import { revalidateMicrositePaths } from '@/lib/microsite-data';
+import { parseCoordinateInput } from '@/lib/coordinates';
 
 // Auto-save: creates a DRAFT if new, or updates existing
 export async function POST(request: Request) {
@@ -25,6 +26,10 @@ export async function POST(request: Request) {
         'builderProjects', 'builderTagline', 'builderArea', 'builderOngoing',
         'builderPerspective', 'masterPlanImage', 'builderLogoPath', 'brochurePath', 'legalInfo'];
       fields.forEach(f => { if (data[f] !== undefined) result[f] = data[f]; });
+      const latParsed = parseCoordinateInput(data.latitude, 'latitude');
+      const lngParsed = parseCoordinateInput(data.longitude, 'longitude');
+      if (latParsed.provided && latParsed.valid) result.latitude = latParsed.value;
+      if (lngParsed.provided && lngParsed.valid) result.longitude = lngParsed.value;
       const jsonFields = ['projectHighlights', 'heroImages', 'galleryImages', 'pricingData',
         'connectivityData', 'amenities', 'floorPlans', 'faqs', 'reraQrCodes'];
       jsonFields.forEach(f => { if (data[f] !== undefined) result[f] = JSON.stringify(data[f]); });

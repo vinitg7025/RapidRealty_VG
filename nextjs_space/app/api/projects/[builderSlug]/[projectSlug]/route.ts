@@ -31,8 +31,8 @@ export async function GET(request: Request, { params }: { params: { builderSlug:
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }
 
-    // 4. Do not expose admin-only data (omit createdById)
-    const { createdById, ...publicMicrosite } = microsite;
+    // 4. Do not expose admin-only/internal fields (omit createdById, latitude, longitude)
+    const { createdById, latitude: _latitude, longitude: _longitude, ...publicMicrosite } = microsite;
 
     // 5. Include all public content needed to render the existing project page
     const parseJsonField = (val: string | null | undefined, fallback: any = []) => {

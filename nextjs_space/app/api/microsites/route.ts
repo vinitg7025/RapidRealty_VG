@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma';
 import { queryDashboardMicrositeSummaries } from '@/lib/microsite-cards';
 import { revalidateMicrositePaths } from '@/lib/microsite-data';
 import { generateUniqueSlug } from '@/lib/seo-server';
+import { parseCoordinateInput } from '@/lib/coordinates';
 
 export async function GET(request: Request) {
   try {
@@ -42,6 +43,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Builder name and Project name are required' }, { status: 400 });
     }
 
+    const latParsed = parseCoordinateInput(body.latitude, 'latitude');
+    const lngParsed = parseCoordinateInput(body.longitude, 'longitude');
+    if (!latParsed.valid || !lngParsed.valid) {
+      return NextResponse.json(
+        { error: 'Latitude must be between -90 and 90, and Longitude must be between -180 and 180.' },
+        { status: 400 }
+      );
+    }
+
     const calculatedSlug = await generateUniqueSlug(builderName, projectName);
 
     // Check reserved slug protection
@@ -74,6 +84,8 @@ export async function POST(request: Request) {
         projectType: body.projectType ?? '',
         priceRangeMin: body.priceRangeMin ?? '',
         priceRangeMax: body.priceRangeMax ?? '',
+        latitude: latParsed.provided ? latParsed.value : null,
+        longitude: lngParsed.provided ? lngParsed.value : null,
         projectHighlights: JSON.stringify(body.projectHighlights ?? []),
         builderDescription: body.builderDescription ?? '',
         builderExperience: body.builderExperience ?? '',

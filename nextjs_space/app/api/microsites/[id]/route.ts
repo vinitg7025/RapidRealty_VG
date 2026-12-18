@@ -7,6 +7,7 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { generateUniqueSlug } from '@/lib/seo-server';
 import { revalidateMicrositePaths } from '@/lib/microsite-data';
+import { parseCoordinateInput } from '@/lib/coordinates';
 
 export async function GET(request: Request, { params }: { params: { id: string } }) {
   try {
@@ -86,6 +87,15 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     body.slug = calculatedSlug;
 
 
+    const latParsed = parseCoordinateInput(body.latitude, 'latitude');
+    const lngParsed = parseCoordinateInput(body.longitude, 'longitude');
+    if (!latParsed.valid || !lngParsed.valid) {
+      return NextResponse.json(
+        { error: 'Latitude must be between -90 and 90, and Longitude must be between -180 and 180.' },
+        { status: 400 }
+      );
+    }
+
     const updateData: any = {};
     const fields = ['slug', 'status', 'projectName', 'builderName', 'location', 'city',
       'possessionDate', 'projectDescription', 'reraNumber', 'projectType',
@@ -94,6 +104,8 @@ export async function PUT(request: Request, { params }: { params: { id: string }
       'builderPerspective', 'masterPlanImage', 'builderLogoPath', 'brochurePath', 'legalInfo'];
 
     fields.forEach((f: string) => { if (body[f] !== undefined) updateData[f] = body[f]; });
+    if (latParsed.provided) updateData.latitude = latParsed.value;
+    if (lngParsed.provided) updateData.longitude = lngParsed.value;
 
     const jsonFields = ['projectHighlights', 'heroImages', 'galleryImages', 'pricingData',
       'connectivityData', 'amenities', 'floorPlans', 'faqs', 'reraQrCodes'];

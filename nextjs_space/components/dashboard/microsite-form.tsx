@@ -7,6 +7,7 @@ import { Loader2, Plus, Trash2, Save, Eye, Building2, MapPin, IndianRupee, Wifi,
 import FileUpload from './file-upload';
 import { uploadFileToS3 } from '@/lib/upload-helper';
 import { generateMicrositeSlugs } from '@/lib/seo';
+import { parseCoordinateInput } from '@/lib/coordinates';
 
 interface MicrositeFormProps {
   initialData?: any;
@@ -73,6 +74,8 @@ export default function MicrositeForm({ initialData, isEdit }: MicrositeFormProp
     projectType: initialData?.projectType ?? 'Residential',
     priceRangeMin: initialData?.priceRangeMin ?? '',
     priceRangeMax: initialData?.priceRangeMax ?? '',
+    latitude: initialData?.latitude != null ? String(initialData.latitude) : '',
+    longitude: initialData?.longitude != null ? String(initialData.longitude) : '',
     projectHighlights: (() => {
       const parsed = parseJson(initialData?.projectHighlights, []);
       if (Array.isArray(parsed) && parsed.length > 0) {
@@ -210,6 +213,13 @@ export default function MicrositeForm({ initialData, isEdit }: MicrositeFormProp
     if (!(form?.builderName ?? '').trim()) { toast.error('Builder name is required'); return; }
     if (!(form?.slug ?? '').trim()) { toast.error('URL slug is required'); return; }
 
+    const latParsed = parseCoordinateInput(form?.latitude, 'latitude');
+    const lngParsed = parseCoordinateInput(form?.longitude, 'longitude');
+    if (!latParsed.valid || !lngParsed.valid) {
+      toast.error('Latitude must be between -90 and 90, and Longitude must be between -180 and 180');
+      return;
+    }
+
     setSaving(true);
     try {
       const payload = { ...form, id: micrositeId, status };
@@ -345,6 +355,39 @@ export default function MicrositeForm({ initialData, isEdit }: MicrositeFormProp
                 <label className={labelClass}>Possession Date</label>
                 <input type="text" value={form?.possessionDate ?? ''} onChange={(e) => updateField('possessionDate', e.target.value)}
                   className={inputClass} placeholder="e.g. Dec 2027" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label className={labelClass}>
+                  Latitude <span className="text-white/30 font-normal">(optional, internal only)</span>
+                </label>
+                <input
+                  type="number"
+                  step="any"
+                  min="-90"
+                  max="90"
+                  value={form?.latitude ?? ''}
+                  onChange={(e) => updateField('latitude', e.target.value)}
+                  className={inputClass}
+                  placeholder="e.g. 19.076090"
+                />
+              </div>
+              <div>
+                <label className={labelClass}>
+                  Longitude <span className="text-white/30 font-normal">(optional, internal only)</span>
+                </label>
+                <input
+                  type="number"
+                  step="any"
+                  min="-180"
+                  max="180"
+                  value={form?.longitude ?? ''}
+                  onChange={(e) => updateField('longitude', e.target.value)}
+                  className={inputClass}
+                  placeholder="e.g. 72.877426"
+                />
               </div>
             </div>
 

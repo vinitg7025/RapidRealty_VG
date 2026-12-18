@@ -85,8 +85,10 @@ export async function GET(request: Request, { params }: { params: { slug: string
       })
     );
 
+    const { latitude: _latitude, longitude: _longitude, ...publicMicrosite } = microsite;
+
     return NextResponse.json({
-      ...microsite,
+      ...publicMicrosite,
       heroImageUrls,
       galleryImageUrls,
       floorPlanUrls,

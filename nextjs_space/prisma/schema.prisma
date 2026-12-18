@@ -86,6 +86,8 @@ model Microsite {
   projectType     String          @default("") // Residential, Commercial, etc.
   priceRangeMin   String          @default("")
   priceRangeMax   String          @default("")
+  latitude        Float?
+  longitude       Float?
   projectHighlights String        @db.Text @default("[]")
 
   // Builder Information
