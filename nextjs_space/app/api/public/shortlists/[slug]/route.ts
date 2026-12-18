@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { getFileUrl } from '@/lib/s3';
+import { queryPublicShortlistMicrosites } from '@/lib/microsite-cards';
 import { buildProjectFactSheet } from '@/lib/seo';
 import { normalizeShortlistItems } from '@/lib/shortlists';
 
@@ -13,16 +14,6 @@ const READ_ONLY_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Headers': 'Content-Type',
   'X-Robots-Tag': 'noindex, nofollow',
 };
-
-function parseJsonArray(raw: string | null | undefined): any[] {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
 
 async function getCachedPublicShortlist(normalizedSlug: string) {
   const fetchCached = unstable_cache(
@@ -38,28 +29,7 @@ async function getCachedPublicShortlist(normalizedSlug: string) {
       const orderedItems = normalizeShortlistItems(shortlist.items);
       const micrositeIds = orderedItems.map((item) => item.microsite_id);
 
-      const microsites =
-        micrositeIds.length > 0
-          ? await prisma.microsite.findMany({
-              where: {
-                id: { in: micrositeIds },
-                status: { not: 'ARCHIVED' },
-              },
-              select: {
-                id: true,
-                slug: true,
-                projectName: true,
-                builderName: true,
-                location: true,
-                city: true,
-                priceRangeMin: true,
-                priceRangeMax: true,
-                heroImages: true,
-                pricingData: true,
-              },
-            })
-          : [];
-
+      const microsites = await queryPublicShortlistMicrosites(micrositeIds);
       const micrositeById = new Map(microsites.map((m) => [m.id, m]));
 
       const properties = (
@@ -68,24 +38,22 @@ async function getCachedPublicShortlist(normalizedSlug: string) {
             const m = micrositeById.get(item.microsite_id);
             if (!m) return null;
 
-            const heroPaths = parseJsonArray(m.heroImages);
             let heroImage: string | null = null;
-            if (heroPaths.length > 0 && typeof heroPaths[0] === 'string' && heroPaths[0].trim()) {
+            if (m.firstHeroImage && m.firstHeroImage.trim()) {
               try {
-                heroImage = (await getFileUrl(heroPaths[0], 'image/jpeg', true)) || null;
+                heroImage = (await getFileUrl(m.firstHeroImage.trim(), 'image/jpeg', true)) || null;
               } catch {
                 heroImage = null;
               }
             }
 
-            const pricingData = parseJsonArray(m.pricingData);
             const factSheet = buildProjectFactSheet({
               builderName: m.builderName,
               location: m.location,
               city: m.city,
               priceRangeMin: m.priceRangeMin,
               priceRangeMax: m.priceRangeMax,
-              pricingData,
+              pricingData: m.pricingSummaries,
             });
 
             const cleanSlug = m.slug.replace(/^\/+/, '');

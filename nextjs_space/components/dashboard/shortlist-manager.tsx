@@ -48,19 +48,7 @@ import {
   slugifyClientName,
   validateShortlistSlug,
 } from '@/lib/shortlists';
-
-interface MicrositeOption {
-  id: string;
-  slug: string;
-  status: string;
-  projectName: string;
-  builderName: string;
-  location: string;
-  city: string;
-  priceRangeMin: string;
-  priceRangeMax: string;
-  thumbnailUrl: string;
-}
+import type { MicrositeCardSummary } from '@/lib/microsite-cards';
 
 interface ShortlistRecord {
   id: string;
@@ -75,7 +63,7 @@ interface ShortlistRecord {
 
 export default function ShortlistManager() {
   const [shortlists, setShortlists] = useState<ShortlistRecord[]>([]);
-  const [microsites, setMicrosites] = useState<MicrositeOption[]>([]);
+  const [microsites, setMicrosites] = useState<MicrositeCardSummary[]>([]);
   const [blockedBuilderSlugs, setBlockedBuilderSlugs] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [listSearch, setListSearch] = useState('');
