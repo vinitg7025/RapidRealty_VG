@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { getFileUrl } from '@/lib/s3';
 
 export const APPROVED_SECTIONS = ['pricing', 'floor-plans', 'master-plan', 'connectivity', 'amenities', 'builder', 'faq'];
-export const RESERVED_SLUGS = ['dashboard', 'auth', 'api', '_next', 'favicon.ico'];
+export const RESERVED_SLUGS = ['dashboard', 'shortlists', 'auth', 'api', '_next', 'favicon.ico'];
 
 const parseJsonField = (val: string | null | undefined, fallback: any = []) => {
   if (!val) return fallback;

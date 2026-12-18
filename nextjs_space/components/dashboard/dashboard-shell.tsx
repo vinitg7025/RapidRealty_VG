@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Building2, LayoutDashboard, PlusCircle, FileText, Users, LogOut, Menu, X, Phone } from 'lucide-react';
+import { Building2, LayoutDashboard, PlusCircle, FileText, Users, LogOut, Menu, X, Phone, Bookmark } from 'lucide-react';
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession() || {};
@@ -16,6 +16,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/dashboard/microsites', label: 'Microsites', icon: FileText },
     { href: '/dashboard/microsites/create', label: 'Create Microsite', icon: PlusCircle },
+    { href: '/shortlists', label: 'Client Shortlists', icon: Bookmark },
     { href: '/dashboard/leads', label: 'Leads', icon: Phone },
     ...(role === 'ADMIN' ? [{ href: '/dashboard/team', label: 'Team Members', icon: Users }] : []),
   ];

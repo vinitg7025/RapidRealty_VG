@@ -24,7 +24,7 @@ function isProxiedFromPublicDomain(req: NextRequest): boolean {
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
 
-  if (path.startsWith('/dashboard')) {
+  if (path.startsWith('/dashboard') || path.startsWith('/shortlists')) {
     const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
     if (!token) {
       const loginUrl = new URL('/auth/login', req.url);
@@ -41,6 +41,7 @@ export async function middleware(req: NextRequest) {
   // Never allow CMS, auth, API, or preview views to be indexed on any host
   if (
     path.startsWith('/dashboard') ||
+    path.startsWith('/shortlists') ||
     path.startsWith('/auth') ||
     path.startsWith('/api') ||
     req.nextUrl.searchParams.get('preview') === 'true'
